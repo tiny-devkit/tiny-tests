@@ -1,0 +1,42 @@
+{
+  "name": "@tiny-devkit/tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiny mini-program conformance fixtures, browser acceptance harness, and WeChat 3.17.5 parity suite",
+  "scripts": {
+    "compile": "node scripts/compile-apps.mjs --all",
+    "compile:demo": "node scripts/compile-apps.mjs demo",
+    "compile:wechat-demo": "node scripts/compile-apps.mjs wechat-demo",
+    "compile:wechat-parity": "node scripts/compile-apps.mjs wechat-parity",
+    "check:fixture-platform": "node scripts/checks/check-fixture-platform.mjs",
+    "check:gallery": "node scripts/checks/check-gallery-coverage.mjs",
+    "check:parity-demo": "node scripts/checks/check-parity-demo.mjs",
+    "check": "pnpm check:fixture-platform && pnpm check:gallery && pnpm check:parity-demo",
+    "dev": "pnpm compile:demo && vite --config host/vite.config.ts",
+    "dev:wechat-demo": "pnpm compile:wechat-demo && vite --config host/vite.config.ts --port 5174",
+    "accept:browser": "node scripts/gate/accept-browser.mjs",
+    "parity:probe": "node scripts/parity/parity-probe.mjs",
+    "parity:wechat:trace": "node scripts/parity/wechat-parity-trace.mjs",
+    "parity:wechat:oracle": "node scripts/parity/wechat-parity-oracle.mjs",
+    "parity:wechat:compare": "node scripts/parity/wechat-parity-compare.mjs",
+    "parity:wechat:button": "node scripts/parity/wechat-parity-button-compare.mjs"
+  },
+  "dependencies": {
+    "@tiny-devkit/api": "^1.0.0",
+    "@tiny-devkit/compiler": "^0.1.0",
+    "@tiny-devkit/manifest": "^0.1.0",
+    "@tiny-devkit/runtime": "^1.0.0",
+    "@tiny-devkit/web-sdk": "^0.1.0",
+    "glass-easel": "1.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.64.1",
+    "typescript": "^6.0.3",
+    "vite": "^5.4.21"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=12"
+  }
+}

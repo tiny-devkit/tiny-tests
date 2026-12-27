@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "text",
+  "componentFramework": "glass-easel",
+  "disableScroll": true,
+  "navigationStyle": "custom"
+}

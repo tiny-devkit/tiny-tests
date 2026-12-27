@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+host/generated/
+apps/**/project.private.config.json
+e2e/**/project.private.config.json
+parity-demo/project.private.config.json
+.DS_Store

@@ -1,0 +1,21 @@
+# tiny-tests
+
+Conformance mini-program fixtures, Playwright browser acceptance harness, and WeChat 3.17.5 parity scripts for the [Tiny](https://github.com/tiny-devkit/tiny) mini-program engine.
+
+## Layout
+
+- `apps/` — upstream-derived mini-program fixtures (`mini`, `todo`, `wechat-demo`, `echarts`, `vant`, `weui`, `custom-tab`, `weapp-vite`, `weapp-vite-native`)
+- `e2e/` — local end-to-end fixtures (`demo`, `api-probe`, `wechat-parity`)
+- `parity-demo/` — dual-renderer (WebView + Skyline) parity fixture
+- `host/` — standalone Vite browser host mounting fixtures through `@tiny-devkit/web-sdk`
+- `scripts/` — fixture discovery, compilation, platform/gallery/parity checks, Playwright browser acceptance gate, and WeChat 3.17.5 parity scripts
+
+## Commands
+
+```bash
+pnpm check                 # check fixture platform config, API gallery coverage, and parity-demo
+pnpm compile               # compile all 12 fixtures into host/generated/apps/<id>/generated
+pnpm accept:browser        # run checks, compile all fixtures, and run Playwright browser stages
+pnpm dev                   # compile demo and launch test host on :5173
+pnpm parity:probe          # compile wechat-demo and probe every page in headless Chrome
+```

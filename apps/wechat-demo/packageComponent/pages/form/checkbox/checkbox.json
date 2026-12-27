@@ -1,0 +1,6 @@
+{
+    "navigationBarTitleText": "checkbox",
+    "componentFramework": "glass-easel",
+    "disableScroll": true,
+    "navigationStyle": "custom"
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "camera",
+  "componentFramework": "glass-easel",
+  "disableScroll": true,
+  "navigationStyle": "custom"
+}
