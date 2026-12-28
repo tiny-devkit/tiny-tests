@@ -1,12 +1,23 @@
+let exitStateAtLoad = ''
+
 Component({
   data: {
     from: '',
     inputValue: '',
     opener: '',
+    exitStateDraft: '',
   },
   lifetimes: {
     onLoad(query) {
       this.setData({ from: query.from })
+      const draft = this.exitState && this.exitState.draft
+      exitStateAtLoad = typeof draft === 'string' ? draft : ''
+      if (typeof draft === 'string' && draft) {
+        this.setData({
+          inputValue: draft,
+          exitStateDraft: draft,
+        })
+      }
       // Pages opened by navigateTo get a working EventChannel; any other route
       // yields an empty object, so feature-detect like a real mini program.
       const channel = this.getOpenerEventChannel()
@@ -23,6 +34,14 @@ Component({
     hide() {},
   },
   methods: {
+    showExitStateAtLoad() {
+      this.setData({ exitStateDraft: exitStateAtLoad })
+    },
+    onSaveExitState() {
+      return {
+        draft: this.data.inputValue,
+      }
+    },
     onInput(event) {
       this.setData({ inputValue: event.detail.value })
     },

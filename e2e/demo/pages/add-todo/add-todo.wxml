@@ -10,6 +10,8 @@
       placeholder-class="placeholder-probe"
       bindinput="onInput"
     />
+    <text class="add-todo-exit-state">{{exitStateDraft}}</text>
+    <view class="add-todo-show-exit-state" bindtap="showExitStateAtLoad">Show exit state</view>
     <button bindtap="save">Save and back</button>
   </view>
 </view>

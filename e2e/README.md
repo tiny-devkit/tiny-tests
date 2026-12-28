@@ -8,6 +8,7 @@ debugging of it). Upstream/WeChat-derived demos stay in `apps/`.
 | `demo` | P0 gate (`runBrowserAcceptance`): engine, built-in components, navigation, canvas diagnostics |
 | `wechat-parity` | WXS / component-semantics parity scripts (`pnpm parity:wechat:*`) |
 | `api-probe` | API probe stage (`runApiProbeAcceptance`): storage, fs, canvas, worker, network, pickers, audio, scanner failure, map context |
+| `custom-tab` | Custom `tabBar` (`tabBar.custom: true`, `custom-tab-bar/index`, `getTabBar()`, `switchTab`) |
 
 ## Discovery
 

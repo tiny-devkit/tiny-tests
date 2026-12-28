@@ -1,4 +1,10 @@
 Page({
+  onShareAppMessage() {
+    return { title: 'Tiny P0 demo', path: '/pages/todos/todos' }
+  },
+  onShareTimeline() {
+    return { title: 'Tiny P0 demo timeline' }
+  },
   data: {
     marker: 'fresh',
     customDetail: '',

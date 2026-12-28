@@ -6,7 +6,6 @@ import {
   runApiProbeAcceptance,
   runBrowserAcceptance,
   runDevtoolAcceptance,
-  runMiniProgramAcceptance,
   runTaroAcceptance,
   runWechatDemoAcceptance,
 } from './glass-easel-browser.mjs'
@@ -63,8 +62,7 @@ async function runBrowserStages() {
     const browser = browserSession.browser
     const stages = [
       ['P0 demo', () => runBrowserAcceptance({ baseUrl, app: 'demo', browser })],
-      ['existing example', () => runMiniProgramAcceptance({ baseUrl, app: 'mini', browser })],
-      ['Taro 3', () => runTaroAcceptance({ baseUrl, app: 'todo', browser })],
+      ['Taro 3', () => runTaroAcceptance({ baseUrl, app: 'taro3-todo', browser })],
       ['WeChat demo', () => runWechatDemoAcceptance({ baseUrl, app: 'wechat-demo', browser })],
       ['API probe', () => runApiProbeAcceptance({ baseUrl, app: 'api-probe', browser })],
     ]

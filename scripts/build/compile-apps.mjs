@@ -60,7 +60,7 @@ function compileApp(app) {
     const started = Date.now()
     const child = spawn(
       process.execPath,
-      [path.join(scriptDir, 'compile-mini.mjs'), app.source, path.relative(rootDir, outputDir)],
+      [path.join(scriptDir, 'compile-app.mjs'), app.source, path.relative(rootDir, outputDir)],
       { cwd: rootDir, stdio: ['ignore', 'pipe', 'pipe'] },
     )
     const output = []

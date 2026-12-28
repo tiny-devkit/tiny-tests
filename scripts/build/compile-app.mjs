@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { compileMiniProgram } from '@tiny-devkit/compiler'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const sourceDir = path.resolve(rootDir, process.argv[2] ?? 'apps/mini')
+const sourceDir = path.resolve(rootDir, process.argv[2] ?? 'e2e/demo')
 const outputDir = path.resolve(rootDir, process.argv[3] ?? 'host/generated')
 
 const result = await compileMiniProgram({

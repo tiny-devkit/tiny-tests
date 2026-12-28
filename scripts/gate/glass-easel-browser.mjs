@@ -1432,423 +1432,6 @@ export async function runBrowserAcceptance({ baseUrl, app = 'demo', browser }) {
   }
 }
 
-export async function runMiniProgramAcceptance({ baseUrl, app = 'mini', browser }) {
-  const step = createStep('mini')
-  const page = await browser.newPage({ viewport: { width: 1000, height: 760 } })
-  const pageErrors = []
-  const consoleErrors = []
-  const realFailureShot = path.join(rootDir, 'host/generated/acceptance-real-failure.png')
-  page.on('pageerror', (error) => pageErrors.push(error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') consoleErrors.push(message.text())
-  })
-
-  let currentStep = 'start'
-  try {
-    await step('boot the existing example app', async () => {
-      currentStep = 'boot the existing example app'
-      await page.goto(appUrl(baseUrl, app), { waitUntil: 'domcontentloaded', timeout: STEP_TIMEOUT })
-      await page.waitForFunction(() => Boolean(window.__tinyRuntime), null, { timeout: STEP_TIMEOUT })
-      assert.equal(pageErrors.length, 0, `page errors during boot: ${pageErrors.join(' | ')}`)
-    })
-
-    const activeRender = async () => {
-      await page.waitForSelector('iframe.tiny-runtime-render-frame[data-state="active"]', {
-        state: 'attached',
-        timeout: STEP_TIMEOUT,
-      })
-      const src = await page.locator('iframe.tiny-runtime-render-frame[data-state="active"]').getAttribute('src')
-      const url = src ? new URL(src, baseUrl).href : ''
-      const frame = page.frames().find((item) => item.url() === url)
-      assert.ok(frame, 'active render iframe was not found')
-      return frame
-    }
-    let render = await activeRender()
-    const text = async () => {
-      render = await activeRender()
-      return render.locator('#app').innerText()
-    }
-    const waitForText = async (needle) => {
-      currentStep = `wait for text "${needle}"`
-      const deadline = Date.now() + STEP_TIMEOUT
-      let lastText = ''
-      while (Date.now() < deadline) {
-        try {
-          render = await activeRender()
-          lastText = await render.locator('#app').innerText()
-          if (lastText.includes(needle)) return
-        } catch {
-          // The active frame may be between iframe creation and activation.
-        }
-        await page.waitForTimeout(100)
-      }
-      throw new Error(`text "${needle}" was not found in the active render frame: ${lastText}`)
-    }
-    const diagnostics = () => page.evaluate(() => window.__tinyRuntime.host.diagnostics)
-
-    await step('render the existing todos page from app state', async () => {
-      currentStep = 'render the existing todos page from app state'
-      await waitForText('Learning Javascript')
-      const body = await text()
-      for (const expected of ['Learning Javascript', 'Learning ES2016', 'Learning 小程序', 'tiny Todo List']) {
-        assert.ok(body.includes(expected), `missing app-backed content: ${expected}`)
-      }
-      assert.equal(await render.locator('tiny-add-button').count(), 2, 'both add-button instances should render')
-      assert.ok(body.includes('i am slot'), 'component slot content did not render')
-      for (const selector of ['tiny-checkbox', 'tiny-slider', 'tiny-progress', 'tiny-switch', 'tiny-swiper', 'tiny-canvas']) {
-        assert.ok((await render.locator(selector).count()) > 0, `missing rendered element: ${selector}`)
-      }
-      const legacyCanvas = render.locator('canvas[canvas-id="canvas"]').first()
-      await waitForCanvasHandoff(render, 'canvas[canvas-id="canvas"]')
-      await waitForCanvasStats(page, legacyCanvas, 100)
-      const background = await render.locator('tiny-page').evaluate((element) => getComputedStyle(element).backgroundColor)
-      assert.equal(background, 'rgb(50, 50, 57)', 'app.wxss page rule did not apply to the real app')
-
-      const avatar = render.locator('tiny-image').first()
-      assert.ok(
-        ((await avatar.getAttribute('class')) ?? '').includes('tiny-pages-todos-todos--avatar'),
-        'external class was not scoped to the page',
-      )
-      assert.ok(
-        (await avatar.evaluate((element) => element.getBoundingClientRect().width)) > 50,
-        'external class styles did not apply to the image',
-      )
-      const avatarLayer = await avatar.locator('div').first().evaluate((element) => {
-        const style = getComputedStyle(element)
-        const rect = element.getBoundingClientRect()
-        return { width: rect.width, height: rect.height, backgroundImage: style.backgroundImage }
-      })
-      assert.ok(avatarLayer.width > 0 && avatarLayer.height > 0, 'image background layer has no box')
-      assert.ok(avatarLayer.backgroundImage.includes('url('), 'image background did not resolve')
-
-    })
-
-    await step('drive the existing todos page interactions', async () => {
-      currentStep = 'drive the existing todos page interactions'
-      await render.waitForFunction(() => {
-        const layer = document.querySelector('tiny-image > div')
-        return layer ? getComputedStyle(layer).backgroundImage.includes('url(') : false
-      }, null, { timeout: STEP_TIMEOUT })
-      assert.equal(await render.locator('tiny-label[class*="--todo-item"][class*="--checked"]').count(), 2, 'initial checked todos are wrong')
-
-      await byText(render, 'Learning 小程序', { exact: true }).click()
-      await render.waitForFunction(
-        () => document.querySelectorAll('tiny-label[class*="--todo-item"][class*="--checked"]').length === 3,
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-
-      const componentButton = render.locator('tiny-add-button tiny-button').first()
-      assert.ok(
-        ((await componentButton.getAttribute('class')) ?? '').includes('tiny-components-add-button-add-button--add-button'),
-        'component class was not scoped to the component',
-      )
-      const componentButtonWidth = await componentButton.evaluate((element) => element.getBoundingClientRect().width)
-      assert.ok(componentButtonWidth > 100, 'component stylesheet did not apply')
-      const componentButtonStyle = await componentButton.evaluate((element) => {
-        const style = getComputedStyle(element)
-        return { radius: Number.parseFloat(style.borderRadius), spacing: style.letterSpacing }
-      })
-      assert.ok(componentButtonStyle.radius > 15, 'component tag selector did not apply')
-      assert.equal(componentButtonStyle.spacing, 'normal', 'page tag selector leaked into the component')
-
-      const pageButton = render.locator('tiny-button').filter({ hasText: 'nav' }).first()
-      const pageButtonSpacing = await pageButton.evaluate((element) => getComputedStyle(element).letterSpacing)
-      assert.equal(pageButtonSpacing, '2px', 'page tag selector did not apply')
-
-      await render.locator('tiny-add-button').first().locator('tiny-button').first().click()
-      await render.waitForFunction(
-        () => (document.querySelector('#app')?.innerText ?? '').includes('def'),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-
-      await render.locator('tiny-switch').first().click()
-      assert.ok(
-        (await render.locator('tiny-switch [class*="-input-checked"]').count()) > 0,
-        'switch did not render a checked branch',
-      )
-      // `type="checkbox"` switches use the reference checkbox visual.
-      const switchCheckbox = await render.locator('tiny-switch .tiny-builtin-switch--tiny-checkbox-input').first().evaluate((element) => {
-        const style = getComputedStyle(element)
-        const check = getComputedStyle(element, '::before')
-        return {
-          tag: element.tagName.toLowerCase(),
-          width: style.width,
-          height: style.height,
-          radius: style.borderTopLeftRadius,
-          background: style.backgroundColor,
-          fontFamily: check.fontFamily,
-          fontSize: check.fontSize,
-          content: check.content,
-        }
-      })
-      assert.deepEqual(
-        [switchCheckbox.tag, switchCheckbox.width, switchCheckbox.height, switchCheckbox.radius, switchCheckbox.background],
-        ['div', '22px', '22px', '3px', 'rgb(255, 255, 255)'],
-        'switch type=checkbox visual structure does not match WeChat',
-      )
-      assert.ok(switchCheckbox.fontFamily.includes('weui'), 'switch checkbox mark should use the weui font')
-      assert.equal(switchCheckbox.fontSize, '22px', 'switch checkbox mark size mismatch')
-      assert.notEqual(switchCheckbox.content, 'none', 'checked switch checkbox should draw its check glyph')
-
-      await setSliderValue(render.locator('tiny-slider').nth(1), 1500)
-      await setSliderValue(render.locator('tiny-slider').nth(2), 7000)
-      // Touch coordinates quantize to about one CSS pixel, so these wide
-      // ranges land within a few units of the requested value.
-      await render.waitForFunction(
-        () => {
-          const values = [...document.querySelectorAll('tiny-slider')].map((element) => Number(element.getAttribute('value')))
-          return Math.abs(values[1] - 1500) <= 5 && Math.abs(values[2] - 7000) <= 10
-        },
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-
-      assert.ok(
-        (await render.locator('tiny-radio [class*="tiny-radio-input-checked"]').count()) > 0,
-        'radio is not checked',
-      )
-      assert.ok(
-        (await render.locator('.tiny-builtin-icon--tiny-icon-success_no_circle').count()) > 0,
-        'icon type was not applied',
-      )
-
-      const swiper = render.locator('tiny-swiper')
-      assert.equal(
-        await swiper.locator('.tiny-builtin-swiper--tiny-swiper-dot').count(),
-        3,
-        'swiper dots did not render',
-      )
-      await swiper.locator('.tiny-builtin-swiper--tiny-swiper-dot').nth(1).click()
-      await render.waitForFunction(
-        () => document.querySelector('.tiny-builtin-swiper--tiny-swiper-slide-frame')
-          ?.getAttribute('style')?.includes('translate(-100%, 0'),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-      // WeChat translates each swiper-item by its own index and keeps the
-      // frame in place, so items must be absolutely positioned siblings.
-      const swiperLayout = await swiper.evaluate((element) => {
-        const wrapper = element.firstElementChild
-        const slides = wrapper?.children[0]
-        const frame = slides?.children[0]
-        const items = [...element.querySelectorAll('tiny-swiper-item')]
-        return {
-          tree: [wrapper?.tagName.toLowerCase(), slides?.tagName.toLowerCase(), frame?.tagName.toLowerCase()],
-          frameWidth: Math.round(frame?.getBoundingClientRect().width ?? 0),
-          wrapperWidth: Math.round(wrapper?.getBoundingClientRect().width ?? 0),
-          items: items.slice(0, 3).map((item) => ({
-            transform: item.style.transform,
-            position: getComputedStyle(item).position,
-            width: Math.round(item.getBoundingClientRect().width),
-          })),
-        }
-      })
-      assert.deepEqual(swiperLayout.tree, ['div', 'div', 'div'], 'swiper structure does not match WeChat')
-      assert.equal(swiperLayout.frameWidth, swiperLayout.wrapperWidth, 'swiper frame should fill the wrapper')
-      assert.deepEqual(
-        swiperLayout.items.map((item) => item.position),
-        ['absolute', 'absolute', 'absolute'],
-        'swiper items should be absolutely positioned like WeChat',
-      )
-      assert.ok(
-        swiperLayout.items.every((item) => item.width === swiperLayout.frameWidth),
-        'swiper items should fill the frame',
-      )
-      assert.ok(
-        swiperLayout.items[1]?.transform.includes('100%'),
-        'swiper items should be translated by their own index',
-      )
-
-      const animated = await render.evaluate(() => [...document.querySelectorAll('tiny-view, view')].some((element) => {
-        const style = element.getAttribute('style') ?? ''
-        return style.includes('transition:')
-          && getComputedStyle(element).transform !== 'none'
-      }))
-      assert.ok(animated, 'animation data did not produce a transform')
-    })
-
-    await step('render WXML import/include and named templates', async () => {
-      currentStep = 'render WXML import/include and named templates'
-      await render.locator('tiny-add-button').nth(1).locator('tiny-button').first().click()
-      await waitForText('capture-catch:tap')
-      const body = await text()
-      assert.ok(body.includes('include'), 'include content did not render')
-      assert.ok(body.includes('template a'), 'named template content did not render')
-      assert.equal(await render.locator('input[placeholder="What needs to be done?"]').isVisible(), true)
-    })
-
-    await step('update component input and navigate back', async () => {
-      currentStep = 'update component input and navigate back'
-      const input = render.locator('input[placeholder="What needs to be done?"]')
-      await input.fill('Core chain todo')
-      assert.equal(await input.inputValue(), 'Core chain todo')
-      await render.locator('tiny-add-button').first().locator('tiny-button').first().click()
-      await waitForText('Learning Javascript')
-      const stateEvents = (await diagnostics()).filter((item) => item.code === 'RUNTIME_STATE')
-      assert.equal(stateEvents.at(-1)?.details?.currentPage, 'pages/todos/todos', 'did not return to todos')
-    })
-
-    await step('render the ECharts page through the canvas bridge', async () => {
-      currentStep = 'render the ECharts page through the canvas bridge'
-      const previousRenderUrl = render.url()
-      await byText(render, 'nav', { exact: true }).first().click()
-      await page.waitForFunction(
-        () => window.__tinyRuntime.host.diagnostics.some(
-          (item) => item.code === 'RUNTIME_STATE' && item.details?.currentPage === 'pages/bar/index',
-        ),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-      await page.waitForFunction(
-        (previousUrl) => {
-          const frame = document.querySelector('iframe.tiny-runtime-render-frame[data-state="active"]')
-          return Boolean(frame && frame.src !== previousUrl)
-        },
-        previousRenderUrl,
-        { timeout: STEP_TIMEOUT },
-      )
-      render = await activeRender()
-      const canvasClass = (await render.locator('tiny-canvas').first().getAttribute('class')) ?? ''
-      assert.ok(
-        canvasClass.includes('tiny-components-ec-canvas-ec-canvas--ec-canvas'),
-        'component canvas class was not scoped',
-      )
-      const chartCanvas = render.locator('canvas[canvas-id="mychart-bar"]').first()
-      await waitForCanvasHandoff(render, 'canvas[canvas-id="mychart-bar"]')
-      await waitForCanvasStats(page, chartCanvas, 100)
-      const errorsAfterBar = (await diagnostics()).filter((item) => item.severity === 'error')
-      assert.equal(errorsAfterBar.length, 0, `bar page raised errors: ${errorsAfterBar.map((item) => item.message).join(' | ')}`)
-    })
-
-    await step('interact with the ECharts canvas', async () => {
-      currentStep = 'interact with the ECharts canvas'
-      const chartCanvas = render.locator('canvas[canvas-id="mychart-bar"]').first()
-      const box = await chartCanvas.boundingBox()
-      assert.ok(box && box.width > 100 && box.height > 100, 'bar chart canvas has no layout box')
-      const transferred = await chartCanvas.evaluate((element) => {
-        try {
-          element.getContext('2d')
-          return false
-        } catch (error) {
-          return error instanceof Error && error.name === 'InvalidStateError'
-        }
-      })
-      assert.ok(transferred, 'ECharts canvas was not handed off through OffscreenCanvas')
-      // Let the initial ECharts animation settle so the next frame change is
-      // attributable to the drag.
-      await page.waitForTimeout(1200)
-      const before = await chartCanvas.screenshot()
-      const x = box.x + box.width * 0.7
-      const y = box.y + box.height * 0.4
-      await page.mouse.move(x, y)
-      await page.mouse.down()
-      await page.mouse.move(x + 24, y + 12, { steps: 6 })
-      await page.mouse.up()
-      await page.waitForTimeout(300)
-      const after = await chartCanvas.screenshot()
-      assert.ok(!before.equals(after), 'canvas interaction did not repaint the chart')
-      const interactionErrors = (await diagnostics()).filter(
-        (item) => item.severity === 'error' || item.code === 'EVENT_HANDLER_ERROR',
-      )
-      assert.equal(
-        interactionErrors.length,
-        0,
-        `canvas interaction raised errors: ${interactionErrors.map((item) => item.message).join(' | ')}`,
-      )
-    })
-
-    await step('report unsupported capabilities as warnings, not failures', async () => {
-      currentStep = 'report unsupported capabilities as warnings, not failures'
-      const items = await diagnostics()
-      const warningCodes = items.filter((item) => item.severity === 'warning').map((item) => item.code)
-      const infoCodes = items.filter((item) => item.severity === 'info').map((item) => item.code)
-      assert.ok(warningCodes.includes('UNSUPPORTED_CANVAS'), 'canvas placeholder was not reported')
-      assert.ok(infoCodes.includes('CANVAS_OFFSCREEN'), 'canvas bridging was not reported')
-      assert.equal(items.filter((item) => item.severity === 'error').length, 0, 'real app raised fatal diagnostics')
-    })
-
-    await step('boot the subpackage page directly', async () => {
-      currentStep = 'boot the subpackage page directly'
-      await page.goto(appUrl(baseUrl, app, { path: 'packageA/pages/c/c' }), {
-        waitUntil: 'domcontentloaded',
-        timeout: STEP_TIMEOUT,
-      })
-      await page.waitForFunction(() => Boolean(window.__tinyRuntime), null, { timeout: STEP_TIMEOUT })
-      const subpackageRender = await activeRender()
-      await subpackageRender.waitForFunction(
-        () => (document.querySelector('#app')?.innerText ?? '').includes('ccccc'),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-      const state = await page.evaluate(() => window.__tinyRuntime.host.diagnostics.filter(
-        (item) => item.code === 'RUNTIME_STATE',
-      ).at(-1))
-      assert.equal(state?.details?.currentPage, 'packageA/pages/c/c')
-    })
-
-    await step('replace an async component placeholder after loading its subpackage', async () => {
-      currentStep = 'replace an async component placeholder after loading its subpackage'
-      await page.goto(appUrl(baseUrl, app, { path: 'pages/add-todo/add-todo' }), {
-        waitUntil: 'domcontentloaded',
-        timeout: STEP_TIMEOUT,
-      })
-      await page.waitForFunction(() => Boolean(window.__tinyRuntime), null, { timeout: STEP_TIMEOUT })
-      const asyncRender = await activeRender()
-      await asyncRender.waitForFunction(
-        () => (document.querySelector('#app')?.innerText ?? '').includes('lazy-ok'),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-    })
-
-    await step('boot an independent subpackage without the main package', async () => {
-      currentStep = 'boot an independent subpackage without the main package'
-      await page.goto(appUrl(baseUrl, app, { path: 'independent/pages/standalone/standalone' }), {
-        waitUntil: 'domcontentloaded',
-        timeout: STEP_TIMEOUT,
-      })
-      await page.waitForFunction(() => Boolean(window.__tinyRuntime), null, { timeout: STEP_TIMEOUT })
-      const independentRender = await activeRender()
-      await independentRender.waitForFunction(
-        () => (document.querySelector('#app')?.innerText ?? '').includes('independent no-app'),
-        null,
-        { timeout: STEP_TIMEOUT },
-      )
-      const state = await page.evaluate(() => window.__tinyRuntime.host.diagnostics.filter(
-        (item) => item.code === 'RUNTIME_STATE',
-      ).at(-1))
-      assert.equal(state?.details?.currentPage, 'independent/pages/standalone/standalone')
-      const color = await independentRender.evaluate(
-        () => getComputedStyle(document.querySelector('#standalone')).color,
-      )
-      assert.notEqual(color, 'rgb(1, 2, 3)')
-    })
-
-    await step('keep the example console free of errors', async () => {
-      currentStep = 'keep the example console free of errors'
-      assert.equal(consoleErrors.length, 0, `console errors: ${consoleErrors.join(' | ')}`)
-      assert.equal(pageErrors.length, 0, `page errors: ${pageErrors.join(' | ')}`)
-    })
-
-    console.log('\n✅ [mini] acceptance passed.')
-  } catch (error) {
-    try {
-      await fs.mkdir(path.dirname(realFailureShot), { recursive: true })
-      await page.screenshot({ path: realFailureShot, fullPage: true })
-    } catch {
-      // Screenshots are best-effort diagnostics.
-    }
-    throw new Error(
-      `Existing example acceptance failed during "${currentStep}": ${error instanceof Error ? error.message : String(error)}` +
-        `\nScreenshot: ${realFailureShot}`,
-    )
-  } finally {
-    await page.close().catch(() => {})
-  }
-}
-
 /**
  * `tests/e2e/api-probe` covers the APIs added by the API roadmap end to end:
  * deterministic storage/fs/canvas/worker probes on load, then interaction
@@ -2561,7 +2144,7 @@ export async function runWechatDemoAcceptance({ baseUrl, app = 'wechat-demo', br
   }
 }
 
-export async function runTaroAcceptance({ baseUrl, app = 'todo', browser }) {
+export async function runTaroAcceptance({ baseUrl, app = 'taro3-todo', browser }) {
   const step = createStep('taro')
   const page = await browser.newPage({ viewport: { width: 420, height: 860 } })
   const pageErrors = []
@@ -2742,8 +2325,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
     assert.ok(fixtures.length > 0, 'no fixtures were discovered under tests/apps or tests/e2e')
     const expectedText = {
       demo: 'Tiny Glass-easel P0',
-      mini: 'Learning Javascript',
-      todo: 'Use Redux',
+      'taro3-todo': 'Use Redux',
       'wechat-demo': '视图容器',
       echarts: '柱状图',
       vant: 'Vant Weapp',
@@ -2753,11 +2335,11 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       'weapp-vite': 'Weapp-vite + Wevu',
       'weapp-vite-native': 'Hello World From Weapp-vite!',
     }
-    const imageFixtures = new Set(['mini', 'wechat-demo', 'echarts'])
+    const imageFixtures = new Set(['demo', 'wechat-demo', 'echarts'])
     const fixtureById = new Map(fixtures.map((fixture) => [fixture.id, fixture]))
-    // Exercise host navigation against the first launcher entry (mini).
-    const primary = fixtureById.get('mini')
-    assert.ok(primary, 'tests/apps/mini is required for the devtool flow')
+    // Exercise host navigation against the first launcher entry (demo).
+    const primary = fixtureById.get('demo')
+    assert.ok(primary, 'e2e/demo is required for the devtool flow')
     const state = () => page.evaluate(() => window.__tinyDevtool.getState())
     const waitForStatus = (status) => page.waitForFunction(
       (expected) => window.__tinyDevtool?.getState().status === expected,
@@ -2927,7 +2509,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
 
     await step('project runtime state into the debugger', async () => {
       currentStep = 'project runtime state into the debugger'
-      await waitForTree('Learning Javascript')
+      await waitForTree('Tiny Glass-easel P0')
       const current = await state()
       assert.equal(current.currentPage, 'pages/todos/todos')
       assert.deepEqual(current.pageStack, ['page-1'])
@@ -2942,17 +2524,17 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       assert.ok(current.tree, 'element tree was not projected')
       assert.equal(current.tree.tag, 'tiny-page')
       assert.ok(
-        JSON.stringify(current.tree).includes('Learning Javascript'),
+        JSON.stringify(current.tree).includes('Tiny Glass-easel P0'),
         'element tree does not contain rendered text',
       )
       assert.ok(
         JSON.stringify(current.tree).includes('tiny-view'),
         'element tree does not contain nested page views',
       )
-      // The host bar shows the effective page title (`pages/todos/todos.json`).
+      // The host bar shows the effective page title (`app.json` window fallback).
       assert.equal(
         await page.locator('.td-nav-title').innerText(),
-        'Index',
+        'P0 demo',
         'host navigation bar did not project the page title',
       )
       assert.equal(
@@ -3016,7 +2598,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       assert.equal(await sheet.count(), 1, 'share sheet did not open')
       await sheet.getByRole('button', { name: /发送给朋友/ }).click()
       await page.waitForFunction(
-        () => document.querySelector('.td-share-result')?.textContent?.includes('Tiny todos'),
+        () => document.querySelector('.td-share-result')?.textContent?.includes('Tiny P0 demo'),
         null,
         { timeout: STEP_TIMEOUT },
       )
@@ -3070,8 +2652,8 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       )
       const renderFrame = page.frameLocator(`${primarySurface} iframe[data-page-id="page-1"]`)
       const body = await renderFrame.locator('#app').innerText()
-      assert.ok(body.includes('Learning Javascript'), 'mini program did not render in the debugger')
-      assert.ok(body.includes('tiny Todo List'), 'page data did not render in the debugger')
+      assert.ok(body.includes('Tiny Glass-easel P0'), 'mini program did not render in the debugger')
+      assert.ok(body.includes('Learn glass-easel'), 'page data did not render in the debugger')
       const firstPageCss = (
         await renderFrame.locator('head style[wx-style-scope]').allTextContents()
       ).join('\n')
@@ -3109,7 +2691,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       const largeFrame = await waitForActiveRenderFrame(primary.id, (await state()).pageStack.at(-1))
       assert.ok(largeFrame, 'switching device did not recreate the render frame')
       assert.ok(
-        (await largeFrame.locator('#app').innerText()).includes('Learning Javascript'),
+        (await largeFrame.locator('#app').innerText()).includes('Tiny Glass-easel P0'),
         'switching device did not rerender the active page',
       )
 
@@ -3199,7 +2781,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
         { timeout: STEP_TIMEOUT },
       )
       assert.deepEqual((await state()).pageStack, ['page-1', 'page-2'])
-      await waitForTree('Add Todo')
+      await waitForTree('Add todo')
       await page.waitForSelector(`${primarySurface} iframe[data-page-id="page-2"][data-state="active"]`, {
         timeout: STEP_TIMEOUT,
       })
@@ -3215,7 +2797,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       )
       const previousFrame = page.frameLocator(`${primarySurface} iframe[data-page-id="page-1"]`)
       assert.ok(
-        (await previousFrame.locator('#app').innerText()).includes('Learning Javascript'),
+        (await previousFrame.locator('#app').innerText()).includes('Tiny Glass-easel P0'),
         'hidden page lost its rendered DOM',
       )
       const nextFrame = page.frameLocator(`${primarySurface} iframe[data-page-id="page-2"]`)
@@ -3267,7 +2849,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
           }
         })
 
-        const keyboardInput = keyboardFrame.locator('input[placeholder="What needs to be done?"]')
+        const keyboardInput = keyboardFrame.locator('input[placeholder="Todo name"]')
         await keyboardInput.click()
         await page.waitForFunction(() => {
           const keyboard = window.__tinyDevtoolApps?.getKeyboardState?.()
@@ -3291,7 +2873,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
 
         await keyboardInput.fill('hi')
         await keyboardFrame.waitForFunction(
-          () => document.querySelector('input[placeholder="What needs to be done?"]')?.value === 'hi',
+          () => document.querySelector('input[placeholder="Todo name"]')?.value === 'hi',
           null,
           { timeout: STEP_TIMEOUT },
         )
@@ -3377,12 +2959,14 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       )
       const restoredFrame = await activeRenderFrame(primary.id, 'page-1')
       assert.ok(restoredFrame, 'restored page render frame was not found')
-      const checkedLabels = 'tiny-label[class*="--todo-item"][class*="--checked"]'
-      assert.equal(await restoredFrame.locator(checkedLabels).count(), 2, 'restored page lost its initial state')
-      await byText(restoredFrame, 'Learning 小程序', { exact: true }).click()
+      assert.ok(
+        (await restoredFrame.locator('#app').innerText()).includes('Learn glass-easel'),
+        'restored page lost its initial state',
+      )
+      await byText(restoredFrame, 'Run P0 acceptance', { exact: true }).click()
       await restoredFrame.waitForFunction(
-        (selector) => document.querySelectorAll(selector).length === 3,
-        checkedLabels,
+        () => document.querySelector('#app')?.textContent?.includes('checked: Learn glass-easel,Run P0 acceptance'),
+        null,
         { timeout: STEP_TIMEOUT },
       )
     })
@@ -3659,13 +3243,13 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
           )
         }
 
-        if (fixture.id === 'mini') {
-          // The mini fixture declares a two-item tabBar. Switching tabs keeps
+        if (fixture.id === 'wechat-demo') {
+          // The wechat-demo fixture declares a two-item tabBar. Switching tabs keeps
           // both page frames mounted and only changes which one is visible.
           const tabBar = page.locator('.td-tabbar')
           await tabBar.waitFor({ state: 'visible', timeout: STEP_TIMEOUT })
-          assert.equal(await tabBar.getByRole('tab').count(), 2, 'mini tabBar did not render two items')
-          const firstTab = tabBar.getByRole('tab', { name: 'Todos' })
+          assert.equal(await tabBar.getByRole('tab').count(), 2, 'wechat-demo tabBar did not render two items')
+          const firstTab = tabBar.getByRole('tab', { name: '组件' })
           assert.equal(await firstTab.getAttribute('aria-selected'), 'true')
           const tabBarBox = await tabBar.boundingBox()
           assert.ok(tabBarBox && tabBarBox.height >= 49, 'tabBar height is not reserved')
@@ -3677,18 +3261,18 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
             'tabBar icon did not load',
           )
 
-          currentStep = 'preview mini: switch to the Chart tab'
-          await tabBar.getByRole('tab', { name: 'Chart' }).click()
+          currentStep = 'preview wechat-demo: switch to the API tab'
+          await tabBar.getByRole('tab', { name: '接口' }).click()
           await page.waitForFunction(
-            () => window.__tinyDevtool?.getState().currentPage === 'pages/bar/index',
+            () => window.__tinyDevtool?.getState().currentPage === 'page/API/index',
             null,
             { timeout: STEP_TIMEOUT },
           )
-          const barPageId = (await state()).pageStack.at(-1)
+          const apiPageId = (await state()).pageStack.at(-1)
           await page.waitForFunction(
             ({ selector, pageId }) => document
               .querySelector(`${selector} iframe[data-page-id="${pageId}"]`)?.dataset.state === 'active',
-            { selector: surface, pageId: barPageId },
+            { selector: surface, pageId: apiPageId },
             { timeout: STEP_TIMEOUT },
           )
           assert.equal(
@@ -3697,17 +3281,17 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
             'previous tab frame was not hidden',
           )
           assert.equal(
-            await tabBar.getByRole('tab', { name: 'Chart' }).getAttribute('aria-selected'),
+            await tabBar.getByRole('tab', { name: '接口' }).getAttribute('aria-selected'),
             'true',
-            'tabBar did not select the Chart tab',
+            'tabBar did not select the API tab',
           )
-          await page.frameLocator(`${surface} iframe[data-page-id="${barPageId}"]`).locator('#app')
+          await page.frameLocator(`${surface} iframe[data-page-id="${apiPageId}"]`).locator('#app')
             .waitFor({ state: 'attached', timeout: STEP_TIMEOUT })
 
-          currentStep = 'preview mini: switch back to the Todos tab'
-          await tabBar.getByRole('tab', { name: 'Todos' }).click()
+          currentStep = 'preview wechat-demo: switch back to the Component tab'
+          await tabBar.getByRole('tab', { name: '组件' }).click()
           await page.waitForFunction(
-            () => window.__tinyDevtool?.getState().currentPage === 'pages/todos/todos',
+            () => window.__tinyDevtool?.getState().currentPage === 'page/component/index',
             null,
             { timeout: STEP_TIMEOUT },
           )
@@ -3717,9 +3301,9 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
             { timeout: STEP_TIMEOUT },
           )
           assert.equal(
-            await tabBar.getByRole('tab', { name: 'Todos' }).getAttribute('aria-selected'),
+            await tabBar.getByRole('tab', { name: '组件' }).getAttribute('aria-selected'),
             'true',
-            'tabBar did not return to the Todos tab',
+            'tabBar did not return to the Component tab',
           )
           assert.ok(
             await page.locator(`${surface} iframe[data-page-id]`).count() >= 2,
@@ -3731,10 +3315,10 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
         const ids = await sessionIds()
         assert.ok(ids.length <= 3, `keepalive exceeded 3 apps after ${fixture.id}`)
         if (fixture.id === 'wechat-demo') {
-          assert.deepEqual(ids, ['mini', 'todo', 'wechat-demo'], 'LRU kept the wrong warm apps')
+          assert.deepEqual(ids, ['demo', 'taro3-todo', 'wechat-demo'], 'LRU kept the wrong warm apps')
         }
         if (fixture.id === 'echarts') {
-          assert.deepEqual(ids, ['echarts', 'todo', 'wechat-demo'], 'LRU kept the wrong warm apps')
+          assert.deepEqual(ids, ['echarts', 'taro3-todo', 'wechat-demo'], 'LRU kept the wrong warm apps')
         }
       }
 
@@ -3756,7 +3340,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
     await step('render and switch a custom tabBar', async () => {
       currentStep = 'render and switch a custom tabBar'
       const customTab = fixtureById.get('custom-tab')
-      assert.ok(customTab, 'tests/apps/custom-tab is required for the custom tabBar flow')
+      assert.ok(customTab, 'e2e/custom-tab is required for the custom tabBar flow')
       await openFixture(customTab)
       await page.waitForFunction(
         () => window.__tinyDevtool?.getState().currentPage === 'pages/home/home',
@@ -3940,7 +3524,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
         )
       }
 
-      await page.goto(`${baseUrl}/?app=mini&maxPageStack=1`, {
+      await page.goto(`${baseUrl}/?app=demo&maxPageStack=1`, {
         waitUntil: 'domcontentloaded',
         timeout: STEP_TIMEOUT,
       })
@@ -3984,7 +3568,7 @@ export async function runDevtoolAcceptance({ baseUrl, browser }) {
       assert.equal(restored.pages.at(-1)?.query?.from, 'restore', 'page query was not restored')
       const addTodoFrame = await waitForActiveRenderFrame(primary.id, restored.pageStack.at(-1))
       assert.ok(addTodoFrame, 'restored add-todo page did not create a render frame')
-      const inputSelector = 'input[placeholder="What needs to be done?"]'
+      const inputSelector = 'input[placeholder="Todo name"]'
       await addTodoFrame.waitForSelector(inputSelector, { timeout: STEP_TIMEOUT })
       const input = addTodoFrame.locator(inputSelector)
       await input.fill('persisted input')

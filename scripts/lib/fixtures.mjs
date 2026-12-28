@@ -7,7 +7,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.
 /** Fixture roots scanned in order; ids must stay unique across them. */
 export const FIXTURE_ROOTS = ['apps', 'e2e']
 
-const preferredOrder = ['demo', 'mini', 'todo', 'wechat-demo', 'echarts']
+const preferredOrder = ['demo', 'taro3-todo', 'wechat-demo', 'echarts']
 
 /** `<root>/apps` holds one `<id>/generated` tree per compiled fixture. */
 export function appsRootFor(outputRoot) {
