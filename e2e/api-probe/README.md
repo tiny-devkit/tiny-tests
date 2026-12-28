@@ -25,17 +25,22 @@ the log, so the same build can be used in the browser host and on the iOS host.
 
 ## Browser
 
+在 `tiny-tests` 仓库根目录执行：
+
 ```bash
-pnpm dev:glass-easel
+pnpm compile
+pnpm dev
 # open http://localhost:5173/?app=api-probe
 ```
 
 ## iOS
 
+在 `tiny-ios` 仓库根目录执行：
+
 ```bash
-pnpm ios:assets           # compiles fixtures into ios/Generated
-pnpm ios:sim              # or open the project and run TinyHost
-# in the native launcher choose tests/e2e/api-probe and tap through the pages
+TINY_TESTS_DIR=../tiny-tests pnpm ios:assets  # compiles fixtures into tiny-ios/Generated
+TINY_TESTS_DIR=../tiny-tests pnpm ios:sim     # or open TinyHost.xcodeproj and run TinyHost
+# in the native launcher choose e2e/api-probe and tap through the pages
 ```
 
 APIs that a host cannot honour report `fail` with the host's `errMsg`; that is
@@ -43,6 +48,6 @@ the intended way to see which capabilities the current host really has.
 
 ## Coverage check
 
-`pnpm check:gallery` (also part of `pnpm accept:glass-easel`) scans the page
-sources and fails when any supported API in the catalog has no `wx.<name>` case,
-so the gallery cannot silently fall behind the API table.
+`pnpm check:gallery` (also part of `pnpm check` and `pnpm accept:browser`) scans
+the page sources and fails when any supported API in the catalog has no
+`wx.<name>` case, so the gallery cannot silently fall behind the API table.

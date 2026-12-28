@@ -13,4 +13,4 @@
 
 ## 在微信开发者工具中使用
 
-直接用微信开发者工具打开 `tests/parity-demo`（确保基础库 `3.17.5` 且已开启 Skyline 渲染调试），首页每一行均提供 **WebView** / **Skyline** 两个直达入口，无需修改配置即可实时切换对拍。
+直接用微信开发者工具打开 `parity-demo`（位于 `tiny-devkit/tiny-tests`，确保基础库 `3.17.5` 且已开启 Skyline 渲染调试），首页每一行均提供 **WebView** / **Skyline** 两个直达入口，无需修改配置即可实时切换对拍。

@@ -1,7 +1,7 @@
 # End-to-end fixtures
 
 Mini-program fixtures that exist only to drive the acceptance gate (and local
-debugging of it). Upstream/WeChat-derived demos stay in `tests/apps`.
+debugging of it). Upstream/WeChat-derived demos stay in `apps/`.
 
 | Fixture | Used by |
 | --- | --- |
@@ -11,15 +11,16 @@ debugging of it). Upstream/WeChat-derived demos stay in `tests/apps`.
 
 ## Discovery
 
-`scripts/lib/devtool-apps.mjs` scans `tests/apps/*` and `tests/e2e/*` and returns one
+`scripts/lib/fixtures.mjs` scans `apps/*` and `e2e/*` and returns one
 entry per fixture directory. The id is the directory name and must be unique
-across both roots. `node scripts/build/compile-apps.mjs --all`, `pnpm dev:devtool`,
-`pnpm check:fixture-platform` and the acceptance gate all use that discovery, so
-moving a fixture between the roots needs no registry edits.
+across both roots. `pnpm compile` (`scripts/build/compile-apps.mjs --all`),
+`pnpm check` (`scripts/checks/check-fixture-platform.mjs`), and
+`pnpm accept:browser` all use that discovery, so moving a fixture between the
+roots needs no registry edits.
 
 ## Rules
 
-- Same platform baseline as `tests/apps`: `renderer: "webview"`,
+- Same platform baseline as `apps/`: `renderer: "webview"`,
   `componentFramework: "glass-easel"` in `app.json`, `libVersion: "3.17.5"` in
   `project.config.json`.
 - Keep fixtures deterministic: the gate runs them in headless Chrome and asserts
