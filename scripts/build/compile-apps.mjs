@@ -3,10 +3,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { appsRootFor, discoverTestApps, FIXTURE_ROOTS, writeAppsRegistry } from './lib/fixtures.mjs'
+import { appsRootFor, discoverTestApps, FIXTURE_ROOTS, writeAppsRegistry } from '../lib/fixtures.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
-const rootDir = path.resolve(scriptDir, '..')
+const rootDir = path.resolve(scriptDir, '../..')
 const args = process.argv.slice(2)
 
 function takeOption(name, fallback) {

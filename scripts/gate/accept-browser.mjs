@@ -21,7 +21,7 @@ const activeServers = new Set()
 const steps = [
   ['Check fixture platform config', ['node', 'scripts/checks/check-fixture-platform.mjs']],
   ['Check API gallery coverage', ['node', 'scripts/checks/check-gallery-coverage.mjs']],
-  ['Compile every test app fixture', ['node', 'scripts/compile-apps.mjs', '--all']],
+  ['Compile every test app fixture', ['node', 'scripts/build/compile-apps.mjs', '--all']],
 ]
 
 let ok = true
