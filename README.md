@@ -2,6 +2,8 @@
 
 Conformance mini-program fixtures, Playwright browser acceptance harness, and WeChat 3.17.5 parity scripts for the [Tiny](https://github.com/tiny-devkit/tiny) mini-program engine.
 
+> **Local development**: `@tiny-devkit/*` packages are not published to public npm. Clone and bootstrap sibling repositories via [`tiny-devkit/workspace`](https://github.com/tiny-devkit/workspace) (`pnpm bootstrap`) before running compilation or acceptance scripts.
+
 ## Layout
 
 - `apps/` — upstream-derived mini-program fixtures (`mini`, `todo`, `wechat-demo`, `echarts`, `vant`, `weui`, `custom-tab`, `weapp-vite`, `weapp-vite-native`)
