@@ -28,7 +28,7 @@ const { CASE_GROUPS } = require(path.join(demoDir, 'common/cases.js'))
 
 if (appJson) {
   if (appJson.lazyCodeLoading !== 'requiredComponents') fail('app.json: lazyCodeLoading must be "requiredComponents"')
-  if (appJson.style !== 'v2') fail('app.json: style must be "v2"')
+  if (appJson.style === 'v2') fail('app.json: style must not be "v2" (default v1 only)')
   if (appJson.componentFramework !== 'glass-easel') fail('app.json: componentFramework must be "glass-easel"')
   if (appJson.glassEaselWebview !== true) fail('app.json: glassEaselWebview must be true')
   if (appJson.renderer !== 'webview') fail('app.json: root renderer must be "webview"')

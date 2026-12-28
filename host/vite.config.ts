@@ -68,6 +68,6 @@ export default defineConfig({
     include: ['@tiny-devkit/web-sdk > @tiny-devkit/host-web'],
   },
   resolve: {
-    dedupe: ['glass-easel'],
+    dedupe: ['@tiny-devkit/runtime'],
   },
 })

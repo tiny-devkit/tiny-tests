@@ -26,8 +26,7 @@
     "@tiny-devkit/compiler": "^0.1.0",
     "@tiny-devkit/manifest": "^0.1.0",
     "@tiny-devkit/runtime": "^1.0.0",
-    "@tiny-devkit/web-sdk": "^0.1.0",
-    "glass-easel": "1.1.0"
+    "@tiny-devkit/web-sdk": "^0.1.0"
   },
   "devDependencies": {
     "playwright-core": "^1.64.1",
