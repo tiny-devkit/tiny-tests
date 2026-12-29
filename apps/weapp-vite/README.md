@@ -9,7 +9,7 @@
   `defineAppJson` 声明 `renderer: "webview"` / `componentFramework: "glass-easel"`。
 - 本目录只提交 `dist/` 内容，不包含 weapp-vite 工程源码。`project.config.json`
   是 Tiny 测试 fixture 需要的 DevTools 基线，其中 `miniprogramRoot` 改为 `./`，
-  `libVersion` 对齐 3.17.5。
+  `libVersion` 对齐当前基准。
 - 产物特征：`weapp-vendors/wevu-runtime*.js` 是 wevu 运行时 chunk；页面 JS 通过
   `require()` 引用，使用 `setup()`、`setData.pick` 和 binding manifest；WXML 由
   Vue SFC 编译生成，事件统一走 `__weapp_vite_inline`。

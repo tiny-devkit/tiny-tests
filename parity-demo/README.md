@@ -1,6 +1,6 @@
 # Tiny Dual-Renderer Parity Demo
 
-面向 **WeChat 3.17.5（WebView + Skyline 双渲染模式）** 与 **Tiny（WebView + Skyline）** 对拍的统一基准工程，覆盖 Tiny WebView 当前已支持的全部 39 个内置组件标签（30 个原子用例，按 `P0`–`P3` 分级）。
+面向 **WeChat（WebView + Skyline 双渲染模式）** 与 **Tiny（WebView + Skyline）** 对拍的统一基准工程，覆盖 Tiny WebView 当前已支持的全部 39 个内置组件标签（30 个原子用例，按 `P0`–`P3` 分级）。
 
 ## 设计约定
 
@@ -13,4 +13,4 @@
 
 ## 在微信开发者工具中使用
 
-直接用微信开发者工具打开 `parity-demo`（位于 `tiny-devkit/tiny-tests`，确保基础库 `3.17.5` 且已开启 Skyline 渲染调试），首页每一行均提供 **WebView** / **Skyline** 两个直达入口，无需修改配置即可实时切换对拍。
+直接用微信开发者工具打开 `parity-demo`（位于 `tiny-devkit/tiny-tests`，确保基础库与 `project.config.json` 配置一致且已开启 Skyline 渲染调试），首页每一行均提供 **WebView** / **Skyline** 两个直达入口，无需修改配置即可实时切换对拍。

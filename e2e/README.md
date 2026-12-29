@@ -22,8 +22,8 @@ roots needs no registry edits.
 ## Rules
 
 - Same platform baseline as `apps/`: `renderer: "webview"`,
-  `componentFramework: "glass-easel"` in `app.json`, `libVersion: "3.17.5"` in
-  `project.config.json`.
+  `componentFramework: "glass-easel"` in `app.json`, and the pinned `libVersion`
+  in `project.config.json`.
 - Keep fixtures deterministic: the gate runs them in headless Chrome and asserts
   exact result lines.
 - Interactive steps may rely on Playwright (`filechooser` / hidden file input),

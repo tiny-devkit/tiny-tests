@@ -9,7 +9,7 @@
   声明 `renderer: "webview"` / `componentFramework: "glass-easel"`。
 - 本目录只提交 `dist/` 内容，不包含 weapp-vite 工程源码。`project.config.json`
   是 Tiny 测试 fixture 需要的 DevTools 基线，其中 `miniprogramRoot` 改为 `./`，
-  `libVersion` 对齐 3.17.5。
+  `libVersion` 对齐当前基准。
 - 产物特征：`dist.js` / `common.js` 是 rolldown 生成的 CommonJS 共享 chunk，
   页面通过 `require()` 引用；Tiny 编译器会沿 `require` 收集脚本并交给 esbuild 打包。
 - 验证：`node scripts/build/compile-apps.mjs weapp-vite`，然后在 devtool 打开

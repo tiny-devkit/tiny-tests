@@ -1,6 +1,6 @@
 # tiny-tests
 
-Conformance mini-program fixtures, Playwright browser acceptance harness, and WeChat 3.17.5 parity scripts for the [Tiny](https://github.com/tiny-devkit/tiny) mini-program engine.
+Conformance mini-program fixtures, Playwright browser acceptance harness, and WeChat parity scripts for the [Tiny](https://github.com/tiny-devkit/tiny) mini-program engine.
 
 > **Local development**: `@tiny-devkit/*` packages are not published to public npm. Clone and bootstrap sibling repositories via [`tiny-devkit/workspace`](https://github.com/tiny-devkit/workspace) (`pnpm bootstrap`) before running compilation or acceptance scripts.
 
@@ -10,7 +10,7 @@ Conformance mini-program fixtures, Playwright browser acceptance harness, and We
 - `e2e/` — local end-to-end fixtures (`demo`, `api-probe`, `wechat-parity`, `custom-tab`)
 - `parity-demo/` — dual-renderer (WebView + Skyline) parity fixture
 - `host/` — standalone Vite browser host mounting fixtures through `@tiny-devkit/web-sdk`
-- `scripts/` — fixture discovery, compilation, platform/gallery/parity checks, Playwright browser acceptance gate, and WeChat 3.17.5 parity scripts
+- `scripts/` — fixture discovery, compilation, platform/gallery/parity checks, Playwright browser acceptance gate, and WeChat parity scripts
 
 ## Commands
 
