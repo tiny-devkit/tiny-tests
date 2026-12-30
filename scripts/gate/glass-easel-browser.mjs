@@ -1072,7 +1072,7 @@ export async function runBrowserAcceptance({ baseUrl, app = 'demo', browser }) {
         Math.abs(picker.selectedCenter - 100) < 1,
         `picker selected row not centered: ${picker.selectedCenter}`,
       )
-      // R4: WeChat 3.17.5 icons use the weuiv2 glyph font and 3.17.5 green;
+      // R4: WeChat style: v1 icons use the weui glyph font and v1 green;
       // aspect modes keep the author's inline image box.
       const media = await render.evaluate(() => {
         const glyph = document.querySelector('#skin-icon i')
@@ -1087,7 +1087,7 @@ export async function runBrowserAcceptance({ baseUrl, app = 'demo', browser }) {
           backgroundSize: imageDiv ? getComputedStyle(imageDiv).backgroundSize : '',
         }
       })
-      assert.ok(media.family.includes('weuiv2'), `icon font family ${media.family}`)
+      assert.ok(media.family.includes('weui'), `icon font family ${media.family}`)
       assert.equal(media.color, 'rgb(9, 187, 7)')
       assert.equal(media.width, 80)
       assert.equal(media.height, 40)
