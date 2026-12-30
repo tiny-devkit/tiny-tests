@@ -1,6 +1,6 @@
 {
   "name": "@tiny-devkit/tests",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Tiny mini-program conformance fixtures, browser acceptance harness, and WeChat 3.17.5 parity suite",
   "scripts": {
@@ -22,11 +22,11 @@
     "parity:wechat:button": "node scripts/parity/wechat-parity-button-compare.mjs"
   },
   "dependencies": {
-    "@tiny-devkit/api": "^1.0.0",
-    "@tiny-devkit/compiler": "^0.1.0",
-    "@tiny-devkit/manifest": "^0.1.0",
-    "@tiny-devkit/runtime": "^1.0.0",
-    "@tiny-devkit/web-sdk": "^0.1.0"
+    "@tiny-devkit/api": "^0.0.1",
+    "@tiny-devkit/compiler": "^0.0.1",
+    "@tiny-devkit/manifest": "^0.0.1",
+    "@tiny-devkit/runtime": "^0.0.1",
+    "@tiny-devkit/web-sdk": "^0.0.1"
   },
   "devDependencies": {
     "playwright-core": "^1.64.1",
