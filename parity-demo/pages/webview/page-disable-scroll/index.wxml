@@ -1,0 +1,18 @@
+<view class="shell-locked">
+  <case-frame
+    title="disableScroll: true"
+    desc="页面配置 disableScroll: true 后，即使内容高度超出视口，页面也不能上下滚动或产生弹性回弹。"
+    renderer="webview"
+    statusText="onPageScroll 计数：{{scrollCount}}（正常应始终为 0）"
+  >
+    <view class="card">
+      <text class="card__title">验证方式</text>
+      <text class="card__note">1. 上下拖动此页面任意空白处，页面必须完全锁死、不滚动也不回弹。</text>
+      <text class="card__note">2. 下面内置了一个独立 scroll-view，用于确认页面锁死不影响局部 scroll-view 正常滚动。</text>
+    </view>
+    <scroll-view class="inner-sv" scroll-y="{{true}}">
+      <view class="sv-row" wx:for="{{rows}}" wx:key="index"><text class="sv-text">内部可滚动 scroll-view 行 #{{item}}</text></view>
+    </scroll-view>
+    <view class="tall-overflow"><text class="overflow-label">超出视口的尾部区块（disableScroll 生效时不可滑到此处）</text></view>
+  </case-frame>
+</view>

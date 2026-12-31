@@ -1,0 +1,14 @@
+{
+  "renderer": "webview",
+  "navigationBarTitleText": "页面能力 · WebView",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80,
+  "backgroundColor": "#e8eef5",
+  "backgroundColorTop": "#d9e7ff",
+  "backgroundColorBottom": "#f5e9dc",
+  "backgroundTextStyle": "dark",
+  "pageOrientation": "auto",
+  "usingComponents": {
+    "case-view": "/components/cases/page-features/index"
+  }
+}

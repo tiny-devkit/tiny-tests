@@ -1,0 +1,94 @@
+<case-frame
+  title="页面能力综合对拍"
+  desc="验证 pageScrollTo、onPageScroll/onReachBottom、下拉刷新、窗口背景色、返回拦截弹窗、导航栏渐变动画与 Home 按钮、onResize。"
+  renderer="{{renderer}}"
+  statusText="{{statusText}}"
+>
+  <view class="card">
+    <text class="card__title">1 & 2. 实时滚动与触底（onPageScroll / onReachBottom）</text>
+    <view class="metric-grid">
+      <view class="metric-box">
+        <text class="metric-label">scrollTop</text>
+        <text class="metric-val">{{scrollTop}} px</text>
+      </view>
+      <view class="metric-box">
+        <text class="metric-label">onPageScroll 次数</text>
+        <text class="metric-val">{{scrollCount}}</text>
+      </view>
+      <view class="metric-box">
+        <text class="metric-label">onReachBottom 次数</text>
+        <text class="metric-val">{{reachBottomCount}}</text>
+      </view>
+      <view class="metric-box">
+        <text class="metric-label">下拉刷新次数</text>
+        <text class="metric-val">{{pullDownCount}} ({{refreshing ? '刷新中' : '空闲'}})</text>
+      </view>
+    </view>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onScrollToMid"><text class="action-chip__text action-chip__text--primary">pageScrollTo 520px</text></view>
+      <view class="action-chip" bindtap="onScrollToAnchor"><text class="action-chip__text">滚到锚点 #scroll-anchor</text></view>
+      <view class="action-chip" bindtap="onScrollToTop"><text class="action-chip__text">回到顶部 0</text></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="card__title">3. 下拉刷新（enablePullDownRefresh + start/stop）</text>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onStartPullDown"><text class="action-chip__text action-chip__text--primary">startPullDownRefresh</text></view>
+      <view class="action-chip" bindtap="onStopPullDown"><text class="action-chip__text">stopPullDownRefresh</text></view>
+    </view>
+    <text class="card__note">也可以直接在页面顶部下拉触发原生下拉刷新指示器，触发后 1.5s 自动结束或手动点击停止。</text>
+  </view>
+
+  <view class="card">
+    <text class="card__title">6. 窗口背景色 & 下拉样式（setBackgroundColor / TextStyle）</text>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onSetBgSplit"><text class="action-chip__text action-chip__text--primary">蓝顶/暖底双色</text></view>
+      <view class="action-chip" bindtap="onSetBgDark"><text class="action-chip__text">深色背景 + light</text></view>
+      <view class="action-chip" bindtap="onSetBgDefault"><text class="action-chip__text">恢复浅灰 + dark</text></view>
+    </view>
+    <text class="card__note">当前背景：{{bgLabel}} · textStyle={{bgTextStyle}}（iOS 上下拉弹性回弹 / 下拉刷新时可见顶底露色）。</text>
+  </view>
+
+  <view class="card">
+    <text class="card__title">7. 离开前拦截弹窗（enableAlertBeforeUnload）</text>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onToggleUnloadAlert"><text class="action-chip__text action-chip__text--primary">{{alertEnabled ? '已开启：点击关闭' : '开启返回拦截'}}</text></view>
+      <view class="action-chip" bindtap="onTryNavigateBack"><text class="action-chip__text">调用 navigateBack</text></view>
+    </view>
+    <text class="card__note">开启后点击左上角返回、侧滑返回或调用 navigateBack 均会弹出原生确认对话框。</text>
+  </view>
+
+  <view class="card">
+    <text class="card__title">8. 导航栏渐变动画 & Home 按钮</text>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onAnimNavGreen"><text class="action-chip__text action-chip__text--primary">渐变绿色 (400ms)</text></view>
+      <view class="action-chip" bindtap="onAnimNavNavy"><text class="action-chip__text">渐变深蓝 (400ms)</text></view>
+      <view class="action-chip" bindtap="onAnimNavWhite"><text class="action-chip__text">恢复白底 (300ms)</text></view>
+    </view>
+    <view class="btn-row">
+      <view class="action-chip" bindtap="onRelaunchSelf"><text class="action-chip__text">reLaunch 本页(显示Home)</text></view>
+      <view class="action-chip" bindtap="onHideHome"><text class="action-chip__text">hideHomeButton</text></view>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="card__title">11. 窗口尺寸与旋转（pageOrientation: auto / onResize）</text>
+    <view class="metric-grid">
+      <view class="metric-box">
+        <text class="metric-label">当前窗口</text>
+        <text class="metric-val">{{windowSize}}</text>
+      </view>
+      <view class="metric-box">
+        <text class="metric-label">onResize / wx.onWindowResize</text>
+        <text class="metric-val">{{resizeCount}} / {{windowResizeCount}}</text>
+      </view>
+    </view>
+    <text class="card__note">本页声明 pageOrientation: "auto"，旋转设备可观察 onResize 与 wx.onWindowResize 计数同步增长。</text>
+  </view>
+
+  <view class="filler-card" wx:for="{{fillerItems}}" wx:key="index">
+    <text class="filler-title">长列表占位卡片 #{{item}}</text>
+    <text class="filler-sub">继续向下滚动可触发 onReachBottom（onReachBottomDistance = 80px）。</text>
+  </view>
+</case-frame>

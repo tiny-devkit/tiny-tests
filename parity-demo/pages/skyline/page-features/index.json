@@ -1,0 +1,15 @@
+{
+  "renderer": "skyline",
+  "componentFramework": "glass-easel",
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "backgroundColor": "#e8eef5",
+  "backgroundColorTop": "#d9e7ff",
+  "backgroundColorBottom": "#f5e9dc",
+  "backgroundTextStyle": "dark",
+  "pageOrientation": "auto",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "case-view": "/components/cases/page-features/index"
+  }
+}

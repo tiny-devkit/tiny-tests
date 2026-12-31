@@ -1,0 +1,9 @@
+{
+  "renderer": "webview",
+  "navigationBarTitleText": "disableScroll · WebView",
+  "disableScroll": true,
+  "backgroundColor": "#eef2f7",
+  "usingComponents": {
+    "case-frame": "/components/case-frame/index"
+  }
+}

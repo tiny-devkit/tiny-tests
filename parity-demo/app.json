@@ -61,6 +61,10 @@
     "pages/skyline/cover-view/index",
     "pages/webview/page-meta/index",
     "pages/skyline/page-meta/index",
+    "pages/webview/page-features/index",
+    "pages/skyline/page-features/index",
+    "pages/webview/page-disable-scroll/index",
+    "pages/skyline/page-disable-scroll/index",
     "pages/webview/map-webview/index",
     "pages/skyline/map-webview/index"
   ],

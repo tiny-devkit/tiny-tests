@@ -1,11 +1,46 @@
-<page-meta background-color="#f5f6f8">
-  <navigation-bar title="{{nbTitle}}" loading="{{nbLoading}}" />
+<page-meta
+  background-color="{{bgColor}}"
+  background-color-top="{{bgColorTop}}"
+  background-color-bottom="{{bgColorBottom}}"
+  background-text-style="{{bgTextStyle}}"
+  page-style="{{pageStyle}}"
+  scroll-top="{{scrollTop}}"
+  scroll-duration="{{350}}"
+  page-orientation="auto"
+  bindscrolldone="onScrollDone"
+  bindresize="onMetaResize"
+>
+  <navigation-bar
+    title="{{nbTitle}}"
+    loading="{{nbLoading}}"
+    front-color="{{nbFrontColor}}"
+    background-color="{{nbBgColor}}"
+    color-animation-duration="{{400}}"
+    color-animation-timing-func="easeInOut"
+  />
 </page-meta>
 <view class="shell-skyline">
-  <nav-bar title="{{nbTitle}}" back="{{true}}" />
-  <scroll-view class="shell-scroll" scroll-y="{{true}}">
+  <nav-bar title="{{nbTitle}}" back="{{true}}" loading="{{nbLoading}}" background="{{nbBgColor}}" color="{{nbFrontColor}}" />
+  <scroll-view class="shell-scroll" scroll-y="{{true}}" scroll-top="{{skyScrollTop}}" scroll-with-animation="{{true}}">
     <view class="shell-body">
-      <case-view renderer="skyline" nbTitle="{{nbTitle}}" nbLoading="{{nbLoading}}" bind:toggletitle="onToggleTitle" bind:toggleloading="onToggleLoading" />
+      <case-view
+        renderer="skyline"
+        nbTitle="{{nbTitle}}"
+        nbLoading="{{nbLoading}}"
+        bgColor="{{bgColor}}"
+        pageStyleActive="{{pageStyleActive}}"
+        scrollDoneCount="{{scrollDoneCount}}"
+        resizeCount="{{resizeCount}}"
+        lastSize="{{lastSize}}"
+        statusText="{{statusText}}"
+        bind:toggletitle="onToggleTitle"
+        bind:toggleloading="onToggleLoading"
+        bind:togglenavcolor="onToggleNavColor"
+        bind:togglebg="onToggleBg"
+        bind:togglepagestyle="onTogglePageStyle"
+        bind:scrolldown="onScrollDown"
+        bind:scrolltop="onScrollTop"
+      />
     </view>
   </scroll-view>
 </view>

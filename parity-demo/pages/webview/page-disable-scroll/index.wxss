@@ -1,0 +1,39 @@
+@import "../../../common/case.wxss";
+
+.shell-locked {
+  min-height: 100vh;
+  background-color: #eef2f7;
+}
+
+.inner-sv {
+  width: auto;
+  box-sizing: border-box;
+  margin: 12px 16px;
+  height: 160px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+}
+
+.sv-row {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.sv-text {
+  font-size: 13px;
+  color: #334155;
+}
+
+.tall-overflow {
+  margin: 16px;
+  height: 700px;
+  border-radius: 10px;
+  background-color: #fee2e2;
+  padding: 16px;
+}
+
+.overflow-label {
+  font-size: 13px;
+  color: #991b1b;
+}

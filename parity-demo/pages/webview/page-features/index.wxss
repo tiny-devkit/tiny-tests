@@ -1,0 +1,48 @@
+.shell-page {
+  min-height: 100vh;
+  padding-bottom: 32px;
+  box-sizing: border-box;
+}
+
+.anchor-banner {
+  margin: 0 16px 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background-color: #dbeafe;
+  border: 1px solid #60a5fa;
+}
+
+.anchor-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.anchor-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #1e40af;
+}
+
+.anchor-footer {
+  margin: 0 16px 24px;
+  padding: 14px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.anchor-top-btn {
+  display: inline-flex;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: #07c160;
+}
+
+.anchor-top-btn__text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+}

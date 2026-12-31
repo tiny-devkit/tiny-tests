@@ -1,0 +1,25 @@
+<view class="shell-page">
+  <case-view
+    renderer="webview"
+    scrollTop="{{scrollTop}}"
+    scrollCount="{{scrollCount}}"
+    reachBottomCount="{{reachBottomCount}}"
+    pullDownCount="{{pullDownCount}}"
+    refreshing="{{refreshing}}"
+    windowSize="{{windowSize}}"
+    resizeCount="{{resizeCount}}"
+    windowResizeCount="{{windowResizeCount}}"
+    statusText="{{statusText}}"
+    bind:status="onStatus"
+    bind:stoprefresh="onStopRefresh"
+  />
+  <view id="scroll-anchor" class="anchor-banner">
+    <text class="anchor-title">定位锚点 #scroll-anchor</text>
+    <text class="anchor-sub">点击上方「滚到锚点 #scroll-anchor」应平滑滚动到此处上方 16px。</text>
+  </view>
+  <view class="anchor-footer">
+    <view class="anchor-top-btn" bindtap="onBackToTop">
+      <text class="anchor-top-btn__text">返回顶部 (pageScrollTo 0)</text>
+    </view>
+  </view>
+</view>

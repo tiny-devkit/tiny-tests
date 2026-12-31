@@ -8,6 +8,18 @@ Component({
       type: Boolean,
       value: true,
     },
+    background: {
+      type: String,
+      value: '#ffffff',
+    },
+    color: {
+      type: String,
+      value: '#1f2329',
+    },
+    loading: {
+      type: Boolean,
+      value: false,
+    },
   },
   data: {
     statusBarHeight: 44,
