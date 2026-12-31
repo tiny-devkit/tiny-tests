@@ -85,6 +85,7 @@ Component({
   methods: {
     release() {
       this._run = null
+      clearTimeout(this._queryTimeout)
       if (this._stopFrames) this._stopFrames()
       this._stopFrames = null
       if (this._solid) this._solid.dispose()
@@ -95,7 +96,16 @@ Component({
       const run = {}
       this._run = run
       this.setData({ statusText: '查询画布中', animation: '未运行' })
+      this._queryTimeout = setTimeout(() => {
+        if (run !== this._run) return
+        this.setData({
+          statusText: this.properties.renderer === 'skyline'
+            ? '节点查询超时（微信 IDE Skyline 模拟器暂不支持原生 Canvas，请真机验证）'
+            : '节点查询超时（2 秒内无回调）',
+        })
+      }, 2000)
       this.createSelectorQuery().select('#parity-webgl').node().exec(([item]) => {
+        clearTimeout(this._queryTimeout)
         if (run !== this._run) return
         try {
           if (!item || !item.node) throw new Error('未获取到画布节点')
