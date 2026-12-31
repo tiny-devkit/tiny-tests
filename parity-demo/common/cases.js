@@ -47,9 +47,10 @@ const CASE_GROUPS = [
   {
     priority: 'P3',
     title: 'P3 · 画布、媒体与宿主能力',
-    subtitle: '2D Canvas、音视频、覆盖层、页面元信息与地图/网页',
+    subtitle: 'Canvas 2D / WebGL、音视频、覆盖层、页面元信息与地图/网页',
     items: [
-      { id: 'canvas', name: 'canvas', tags: ['canvas'], desc: 'Canvas 2D 基础矩形、圆形与文字绘制' },
+      { id: 'canvas', name: 'canvas 2D', tags: ['canvas'], desc: '图形与文字、画布动画帧、本地图片' },
+      { id: 'canvas-webgl', name: 'canvas 3D', tags: ['canvas'], desc: 'WebGL 着色器、深度测试与旋转四面体' },
       { id: 'video', name: 'video', tags: ['video'], desc: '播放器容器尺寸、封面、控制条与属性占位' },
       { id: 'audio', name: 'audio', tags: ['audio'], desc: '音频组件布局与基础属性展示' },
       { id: 'cover-view', name: 'cover-view', tags: ['cover-view', 'cover-image'], desc: '原生层上方覆盖文本与图标布局' },

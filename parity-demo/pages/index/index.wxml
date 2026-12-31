@@ -2,7 +2,7 @@
   <view class="hero">
     <view class="hero__top">
       <text class="hero__title">Tiny Parity Demo</text>
-      <text class="hero__meta">39 Tags · 30 Cases</text>
+      <text class="hero__meta">39 Tags · 31 Cases</text>
     </view>
     <text class="hero__desc">同一组件源码同时运行于 WebView 与 Skyline 壳页，支持微信 IDE 与 Tiny 双渲染模式直连对拍。</text>
     <view class="hero__env">
