@@ -1,6 +1,6 @@
 # Tiny Dual-Renderer Parity Demo
 
-面向 **WeChat（WebView + Skyline 双渲染模式）** 与 **Tiny（WebView + Skyline）** 对拍的统一基准工程，覆盖 Tiny WebView 当前已支持的全部 39 个内置组件标签（30 个原子用例，按 `P0`–`P3` 分级）。
+面向 **WeChat（WebView + Skyline 双渲染模式）** 与 **Tiny（WebView + Skyline）** 对拍的统一基准工程，覆盖 Tiny WebView 当前已支持的全部 39 个内置组件标签（31 个原子用例，按 `P0`–`P3` 分级）。
 
 ## 设计约定
 
@@ -14,3 +14,14 @@
 ## 在微信开发者工具中使用
 
 直接用微信开发者工具打开 `parity-demo`（位于 `tiny-devkit/tiny-tests`，确保基础库与 `project.config.json` 配置一致且已开启 Skyline 渲染调试），首页每一行均提供 **WebView** / **Skyline** 两个直达入口，无需修改配置即可实时切换对拍。
+
+## Canvas 验证
+
+在首页 P3 选择 WebView 或 Skyline。两项用例都先提交静态首帧，再调用画布节点的 `requestAnimationFrame`，因此可以分别判断上下文、绘制与动画是否正常。
+
+| 页面 | 预期画面与操作 |
+| --- | --- |
+| `pages/{webview,skyline}/canvas/index` | 绿矩形、蓝圆、3px 橙色三角轮廓和文字。紫球横移 120 帧，右下角出现 `/assets/sample-photo.png`。清空后画面应保持空白，重绘后编号递增并重新播放。 |
+| `pages/{webview,skyline}/canvas-webgl/index` | WebGL 在深蓝底上绘制彩色四面体，开启深度测试并旋转 120 帧。重新测试应从头播放。 |
+
+核对可见图形和状态文字。已提交仅代表调用完成，帧数仅统计回调，图片状态在 3 秒内没有收到加载或错误回调时提示超时。建议在动画中途和结束后各截图一次。

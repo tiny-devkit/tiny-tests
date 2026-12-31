@@ -1,0 +1,10 @@
+<case-frame title="Canvas 3D · WebGL" renderer="{{renderer}}" statusText="{{statusText}}"
+  desc="深蓝背景上应出现彩色四面体，绕纵轴旋转一周。背面的三角形应被遮挡。">
+  <view class="card">
+    <canvas id="parity-webgl" type="webgl" class="cv"></canvas>
+    <text class="card__note">动画 · {{animation}}</text>
+    <view class="btn-row">
+      <view class="action-chip action-chip--primary" bindtap="onReplay"><text class="action-chip__text action-chip__text--primary">重新测试</text></view>
+    </view>
+  </view>
+</case-frame>

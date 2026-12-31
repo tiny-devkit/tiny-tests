@@ -1,0 +1,7 @@
+{
+  "renderer": "webview",
+  "navigationBarTitleText": "WebGL · WebView",
+  "usingComponents": {
+    "case-view": "/components/cases/canvas-webgl/index"
+  }
+}

@@ -51,6 +51,8 @@
     "pages/skyline/grid-view/index",
     "pages/webview/canvas/index",
     "pages/skyline/canvas/index",
+    "pages/webview/canvas-webgl/index",
+    "pages/skyline/canvas-webgl/index",
     "pages/webview/video/index",
     "pages/skyline/video/index",
     "pages/webview/audio/index",
