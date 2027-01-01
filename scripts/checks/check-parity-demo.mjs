@@ -50,13 +50,15 @@ for (const group of CASE_GROUPS) {
     caseCount += 1
     for (const tag of item.tags) coveredTags.add(tag)
 
-    const caseJsonPath = path.join(demoDir, `components/cases/${item.id}/index.json`)
-    if (!fs.existsSync(caseJsonPath)) {
-      fail(`missing case component: components/cases/${item.id}/index.json`)
-    } else {
-      const caseJson = readJson(caseJsonPath)
-      if (caseJson?.styleIsolation !== 'isolated') {
-        fail(`components/cases/${item.id}/index.json: styleIsolation must be "isolated"`)
+    if (!item.pageOnly) {
+      const caseJsonPath = path.join(demoDir, `components/cases/${item.id}/index.json`)
+      if (!fs.existsSync(caseJsonPath)) {
+        fail(`missing case component: components/cases/${item.id}/index.json`)
+      } else {
+        const caseJson = readJson(caseJsonPath)
+        if (caseJson?.styleIsolation !== 'isolated') {
+          fail(`components/cases/${item.id}/index.json: styleIsolation must be "isolated"`)
+        }
       }
     }
 

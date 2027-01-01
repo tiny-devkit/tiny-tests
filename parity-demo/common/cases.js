@@ -56,7 +56,7 @@ const CASE_GROUPS = [
       { id: 'cover-view', name: 'cover-view', tags: ['cover-view', 'cover-image'], desc: '原生层上方覆盖文本与图标布局' },
       { id: 'page-meta', name: 'page-meta', tags: ['page-meta', 'navigation-bar'], desc: '声明式页面元信息、背景色、scroll-top 与导航栏渐变动画' },
       { id: 'page-features', name: 'page 综合能力', tags: ['pageScrollTo', 'pullDown', 'alertUnload'], desc: '页面滚动触底、下拉刷新、窗口背景、返回拦截、Home 按钮与 onResize' },
-      { id: 'page-disable-scroll', name: 'disableScroll', tags: ['disableScroll'], desc: '禁止页面整体滚动与弹性回弹（保留局部 scroll-view）' },
+      { id: 'page-disable-scroll', name: 'disableScroll', tags: ['disableScroll'], pageOnly: true, desc: '禁止页面整体滚动与弹性回弹（保留局部 scroll-view）' },
       { id: 'map-webview', name: 'map & web-view', tags: ['map', 'web-view'], desc: '地图标记点占位与按需挂载 web-view' },
     ],
   },
